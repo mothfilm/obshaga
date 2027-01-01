@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+.DS_Store
+# личное: кто есть кто
+config.json
+.env*
+.dev.vars*

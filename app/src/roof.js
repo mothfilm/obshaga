@@ -1,0 +1,29 @@
+// Крыша — просто декорация: Кузьмич, его лошади с ослами, и говно, которое он без конца кидает вниз.
+import * as THREE from 'three';
+import { ROOF_SIGN } from './cast.js';
+import { V, C, Bake, taper, sph, cyl, plate } from './kit.js';
+import { buildGuy } from './guy.js';
+import { thing } from './things.js';
+function beast(parent, { c, mane, nose, ear = 0.15, s = 1, tail }) {   // лошадь или осёл, мордой вправо
+  const g = new THREE.Group(), b = new Bake(); g.scale.setScalar(s); parent.add(g); b.add(sph(1, 16, 11), c, [0, 0.82, 0], [0.6, 0.31, 0.27]).add(taper([V(0.4, 0.92, 0), V(0.62, 1.22, 0), V(0.76, 1.46, 0)], (t) => 0.19 - 0.05 * t, { rad: 9 }), c).add(sph(1, 14, 10), c, [0.92, 1.45, 0], [0.29, 0.145, 0.13], [0, 0, -0.35]).add(sph(1, 12, 8), nose, [1.12, 1.37, 0], [0.12, 0.1, 0.11]);
+  for (const z of [-1, 1]) b.add(sph(1, 9, 7), c, [0.72, 1.6 + ear * 0.7, z * 0.08], [0.05, ear, 0.04], [z * 0.2, 0, 0.2]).add(sph(0.032, 7, 5), '#fff', [0.93, 1.52, z * 0.115]).add(sph(0.02, 6, 5), '#111', [0.95, 1.52, z * 0.135]); for (let i = 0; i < 7; i++) b.add(sph(0.075, 7, 5), mane, [0.76 - i * 0.065, 1.62 - i * 0.095, 0], [1, 1.1, 0.6]); b.add(taper(tail ? [V(-0.57, 0.95, 0), V(-0.76, 0.8, 0), V(-0.78, 0.38, 0)] : [V(-0.57, 0.9, 0), V(-0.74, 0.7, 0), V(-0.72, 0.45, 0)], (t) => (tail ? 0.07 : 0.03) * (1 - 0.4 * t)), mane);
+  const legs = []; b.mesh(g); for (const [x, z] of [[-0.38, -0.15], [-0.36, 0.15], [0.36, -0.15], [0.38, 0.15]]) { const l = new THREE.Group(); l.position.set(x, 0.7, z); g.add(l); new Bake().add(cyl(0.085, 0.06, 0.62, 9), c, [0, -0.31, 0]).add(cyl(0.07, 0.075, 0.1, 9), '#2a211c', [0, -0.65, 0]).mesh(l); legs.push(l); } return { g, legs };
+}
+export function buildRoof(scene, top, field) {   // field — пустырь в конце игры: без вывески, говно никуда не падает
+  const y = top + 1.6, root = new THREE.Group(); root.position.set(0, y, field ? -1.6 : 0); scene.add(root);
+  const K = buildGuy({ skin: '#e6b08c', hair: '#4a3426', cut: 'buzz', wide: 0.78, jaw: 0.14, stubble: 0.3, browW: 1.1, eye: '#6f8a94', shirt: '#b9b89c', pants: '#9a8a62', shoe: '#f4f4f4', hat: 'cap', hatC: '#1f2126' }, 90); root.add(K.root); K.root.traverse((m) => (m.userData.grandpa = 1));
+  const herd = [beast(root, { c: '#7a4a2c', mane: '#2a1a12', nose: '#c9a58a', s: 0.98, tail: 1 }), beast(root, { c: '#e9e2d6', mane: '#b9aa92', nose: '#d9b4a4', s: 0.92, tail: 1 }), beast(root, { c: '#8d8580', mane: '#4a4440', nose: '#d9d0c6', ear: 0.27, s: 0.74 }), beast(root, { c: '#6f6660', mane: '#37322f', nose: '#cfc6bc', ear: 0.27, s: 0.68 })].map((b, i) => ({ ...b, a: [-3.0, 1.9, -1.7, 0.9][i], w: [0.55, 0.6, 0.5, 0.55][i], v: [0.16, 0.13, 0.22, 0.19][i], z: [-0.75, -0.8, -0.25, -0.35][i], p: i * 1.7 }));
+  if (!field) plate(scene, 9.2, 0.62, [0, top + 0.0, 1.98], (c, w, h) => { c.fillStyle = '#f3e6c4'; c.beginPath(); c.roundRect(2, 2, w - 4, h - 4, 14); c.fill(); c.strokeStyle = '#7a5236'; c.lineWidth = 5; c.stroke(); c.fillStyle = '#5a3a1f'; c.textAlign = 'center'; c.font = '900 47px Arial'; c.fillText(ROOF_SIGN, w / 2, h / 2 + 17, w - 40); });
+  const shit = Array.from({ length: 5 }, () => { const g = thing('poop', scene, 1.05); g.visible = false; return { g, t: -1 }; }); let next = 1.2, x = 0;
+  // host — Кузьмич принимает гостя на крыше: стоит у стола, пьёт. ride — кого и на ком катаем: {i, x}
+  const api = { K, herd, host: null, ride: null }; if (!field) { const b = new Bake(); b.b('#8a5f3c', -0.35, 0.42, 1.0, 0.6, 0.06, 0.42).b('#6b452c', -0.6, 0.2, 1.0, 0.05, 0.42, 0.34).b('#6b452c', -0.1, 0.2, 1.0, 0.05, 0.42, 0.34); for (const [x, c] of [[-0.5, '#4f7a3a'], [-0.2, '#cfe3ef']]) b.add(cyl(0.05, 0.055, 0.2, 10), c, [x, 0.55, 1.0]).add(cyl(0.02, 0.02, 0.1, 8), c, [x, 0.7, 1.0]); api.table = new THREE.Group(); b.mesh(api.table); api.table.visible = false; root.add(api.table); }
+  const tick = (dt, t, show) => {
+    root.visible = true; for (const h of herd) { const q = Math.sin(t * h.v + h.p), d = Math.cos(t * h.v + h.p); h.g.position.set(h.a + q * h.w, 0, h.z); h.g.rotation.y = d > 0 ? 0 : Math.PI; h.legs.forEach((l, i) => (l.rotation.z = Math.sin(t * 5 + i * 2.1) * 0.32 * Math.min(1, Math.abs(d) * 2))); }
+    if (api.ride) { const h = herd[api.ride.i], g = h.g; g.position.set(api.ride.x, Math.abs(Math.sin(t * 12)) * 0.08, 0.55); g.rotation.y = api.ride.dir > 0 ? 0 : Math.PI; h.legs.forEach((l, i) => (l.rotation.z = Math.sin(t * 15 + i * 2.1) * 0.6)); }
+    if (api.table) api.table.visible = !!api.host; if (api.host) { const o = api.host; x += (-1.05 - x) * Math.min(1, dt * 5); K.S.pose = Math.abs(x + 1.05) > 0.12 ? 'walk' : o.pose || 'idle'; K.S.drunk = o.drunk || 0; K.root.position.set(x, 0, 0.8); K.root.rotation.y += (0.5 - K.root.rotation.y) * Math.min(1, dt * 8); K.step(dt); next = 1.2; for (const s of shit) { s.t = -1; s.g.visible = false; } return; } K.S.drunk = 0;
+    next -= dt; const c = 3.2, ph = 1 - next / c; if (next < 0) { next = c; const s = !field && shit.find((q) => q.t < 0); if (s) { s.t = 0; s.x = x + 0.25; s.vx = (Math.random() - 0.5) * 2.2; s.g.visible = true; } }
+    const walk = ph > 0.18 && ph < 0.72; if (walk) x = Math.max(-3.2, Math.min(2.6, x + dt * 1.15 * (Math.sin(Math.floor(t / 9.6) * 2.4) > 0 ? 1 : -1))); K.S.pose = ph <= 0.18 ? 'threw' : walk ? 'walk' : ph < 0.8 ? 'squat' : 'throwx'; K.root.position.set(x, 0, 0.75); const ty = walk ? (Math.sin(Math.floor(t / 9.6) * 2.4) > 0 ? 1.2 : -1.2) : 0; K.root.rotation.y += (ty - K.root.rotation.y) * Math.min(1, dt * 8); K.step(dt);
+    for (const s of shit) if (s.t >= 0) { s.t += dt; const yy = y + 1.6 + 2.2 * s.t - 4.6 * s.t * s.t; s.g.position.set(s.x + s.vx * s.t, yy, 2.25 + s.t * 0.25); s.g.rotation.set(s.t * 5, 0, s.t * 4); s.g.visible = show; if (yy < 2.9) { s.t = -1; s.g.visible = false; } }
+  };
+  return Object.assign(tick, api, { set(o) { Object.assign(api, o); } });
+}

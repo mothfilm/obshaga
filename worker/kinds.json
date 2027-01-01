@@ -1,0 +1,27 @@
+{
+ "pers": {
+  "surfer": 7,
+  "glutton": 7,
+  "critic": 7,
+  "drinker": 7,
+  "cook": 7,
+  "miner": 7,
+  "officer": 7,
+  "geek": 7,
+  "biker": 7,
+  "driver": 8,
+  "trainer": 8
+ },
+ "common": [
+  "g1",
+  "g2",
+  "g3",
+  "g4",
+  "g5",
+  "g6",
+  "g7",
+  "g8",
+  "g9",
+  "g10"
+ ]
+}

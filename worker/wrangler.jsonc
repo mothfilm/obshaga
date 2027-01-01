@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "obshaga",                       // станет адресом: obshaga.<твой аккаунт>.workers.dev
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "../app/dist" },   // страница игры и сервер живут на одном адресе
+  "d1_databases": [{ "binding": "DB", "database_name": "obshaga" }],   // database_id допишет npm run deploy
+  "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "House" }] },
+  "migrations": [{ "tag": "house1", "new_sqlite_classes": ["House"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } }]
+}

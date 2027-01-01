@@ -1,0 +1,14 @@
+{
+  "name": "obshaga",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite app --port 4330",
+    "build": "vite build app --outDir dist --emptyOutDir",
+    "setup": "node tools/setup.mjs",
+    "test": "node worker/test.mjs && node tests/court.mjs && node tests/decks.mjs",
+    "deploy": "node tools/deploy.mjs"
+  },
+  "dependencies": { "three": "^0.188.0" },
+  "devDependencies": { "vite": "^8.4.6", "wrangler": "^4.177.0" }
+}
